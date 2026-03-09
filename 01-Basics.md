@@ -32,6 +32,8 @@ Without a standard like MCP, connecting LLMs to external tools is painful
 * **Code review assistant** — LLM connects to GitHub via MCP, reads PRs, checks open issues, and posts review comments automatically
 * **Bug triage** — LLM reads error logs from your file system, searches Jira for related tickets, and creates a new ticket with a summary
 * **CI/CD monitoring** — LLM connects to Jenkins/GitHub Actions, detects failed builds, and pings the right person on Slack
-* ** Auto-reporting** — LLM queries your database via MCP, pulls weekly sales numbers, and drafts a report and emails it to stakeholders
+* **Auto-reporting** — LLM queries your database via MCP, pulls weekly sales numbers, and drafts a report and emails it to stakeholders
 * **Customer support insights** — LLM reads support tickets from Zendesk, identifies patterns, and updates a Google Sheet with a weekly summary
 * **Daily standup bot** — LLM reads your Jira tasks, GitHub commits from yesterday, and auto-generates your standup update in Slack
+
+In every scenario above, the LLM isn't just generating text — it's reading live data, taking actions, and writing back to real systems, all through a standardized MCP connection. No custom glue code per tool, no rewriting when you switch LLMs.
