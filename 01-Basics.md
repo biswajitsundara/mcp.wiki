@@ -42,7 +42,7 @@ Let’s say we are building an AI agent that needs to connect to tools like data
 * It’s like a USB-C cable that works with any device that has a USB-C port.
 
 
-## 4. Common Usecases
+## 5. Common Usecases
 * **Code review assistant**: The LLM connects to GitHub via MCP, reads pull requests, checks open issues, and posts review comments automatically.
 * **Bug triage**: The LLM reads error logs from your file system, searches Jira for related tickets, and creates a new ticket with a summary.
 * **CI/CD monitoring**: The LLM connects to Jenkins or GitHub Actions, detects failed builds, and notifies the right person on Slack.
