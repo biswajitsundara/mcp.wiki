@@ -1,7 +1,7 @@
 ## 1. What is MCP?
-Model Context Protocol (MCP) is an open standard that connects LLMs to external tools, data sources, and services.
-* think file systems, databases, Slack, email, and more.
-* Think of it like USB-C for AI — a universal connector. Build once, plug into any compatible LLM.
+The Model Context Protocol (MCP) is an open standard that defines how AI applications connect to external tools, data sources, and services.
+* Think file systems, databases, Slack, email, and more.
+* Think of it like USB-C for AI: a universal connector. Build once, plug into any compatible AI application.
 
 ## 2. Why MCP?
 Without a standard like MCP, connecting LLMs to external tools is painful
