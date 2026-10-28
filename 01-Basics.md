@@ -2,6 +2,10 @@
 The Model Context Protocol (MCP) is an open standard that defines how AI applications connect to external tools, data sources, and services.
 * Think file systems, databases, Slack, email, and more.
 * Think of it like USB-C for AI: a universal connector. Build once, plug into any compatible AI application.
+* Using MCP, AI applications (such as Claude and ChatGPT) can connect to:
+    * Data sources (e.g. local files, databases)
+    * Tools (e.g. search engines, calculators)
+    * Workflows (e.g. specialized prompts)
 
 ## 2. Why MCP?
 Without a standard like MCP, connecting LLMs to external tools is painful
@@ -16,6 +20,26 @@ Without a standard like MCP, connecting LLMs to external tools is painful
 * Model-agnostic — the same MCP server works with any LLM that supports MCP (Claude, GPT, Gemini, etc.)
 * Maintainable — if a tool's API changes, only the MCP server updates, not your code
 * Standardized — one protocol to learn, works across tools and models
+
+
+## 4. Scenario
+
+Let’s say we are building an AI agent that needs to connect to tools like databases, CRM systems, and Slack.
+
+#### The problem:
+* Every agent-tool pair needs its own custom integration.
+* Each integration has to be written, tested, and maintained separately.
+* If we scale this to 10 agents and 100 tools, we end up maintaining 1,000 custom integrations.
+* It’s like needing a different charging cable for every phone brand.
+
+#### How MCP solves it:
+* Each tool exposes a standard interface.
+* With MCP, we build one connector per tool, and any MCP-compatible AI application can use it.
+* This turns the problem from N × M integrations into N + M.
+* Here, N = the number of agents (10) and M = the number of tools (100).
+* So instead of 1,000 integrations, we need only 110.
+* Maintenance shifts to whoever owns the tool, rather than being duplicated across every agent that uses it.
+* It’s like a USB-C cable that works with any device that has a USB-C port.
 
 
 ## 4. MCP vs Frameworks like LangChain
