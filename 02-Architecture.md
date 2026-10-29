@@ -10,11 +10,19 @@ The host is the AI application or agent the user interacts with, such as Claude 
 
 
 ## 2. MCP Client
-* Maintains a connection to an MCP server and obtains context, tools, and resources from MCP server for the MCP host to use
-* Lives inside the host, with one MCP client instance created for each MCP server connection
-* Handles the actual protocol communication: sending requests, receiving responses, keeping the connection alive
-* Whenever the host connects to a new MCP server, it creates a dedicated MCP client for that server.
-* Each MCP client maintains a dedicated connection with its corresponding MCP server.
-a connector component inside the host. Each client holds a dedicated 1:1 connection to a single server. If the host talks to three servers, it runs three clients.
+The MCP client is a connector component that lives inside the host. It maintains a connection to a single MCP server and obtains context, tools, and resources from that server for the host to use.
+* One client per server: whenever the host connects to a new MCP server, it creates a dedicated MCP client for that server. This is a 1:1 relationship, so if the host talks to three servers, it runs three clients.
+* Handles the protocol communication: it sends requests, receives responses, and keeps the connection alive.
 
+## 3. MCP Server
+An MCP server is a program that provides context and capabilities to MCP clients. It typically runs as a separate process, either locally or remotely, and exposes capabilities from an underlying system such as a database, API, or service.
+* Exposes three kinds of capabilities:
+     * Tools: functions the model can call to take actions.
+     * Resources: data the application can read as context.
+     * Prompts: reusable templates or structured workflows.
+* Handles data access and actions: it connects to databases, APIs, and other tools on the client’s behalf.
+* Processes requests and returns results: it responds to client queries, such as a tool call or a resource read.
+* Integrates with many services: examples include GitHub, Slack, and cloud platforms.
+* Is LLM-agnostic: it doesn’t know or care which LLM is using it. It only sees standard MCP requests from the client.
 
+The flow: `Host ↔ Client ↔ Server`, using JSON-RPC messages. Local servers typically communicate over stdio, and remote servers over Streamable HTTP (which can use SSE for streaming responses).
