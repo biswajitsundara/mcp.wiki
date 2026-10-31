@@ -4,7 +4,7 @@ An MCP resource is read-only data exposed by a server through a unique URI. An a
 
 # 1. Basic Resource Example
 
-## MCP Server
+### I. MCP Server
 ```python
 from mcp.server.fastmcp import FastMCP
 
@@ -23,7 +23,7 @@ if __name__ == "__main__":
 # uv run src/resources/basic/hello_server.py
 ```
 
-## The agent
+### II. The agent
 ```python
 import asyncio
 
@@ -57,12 +57,85 @@ asyncio.run(main())
 
 # uv run src/resources/basic/hello_agent.py
 ```
+### III. This is also called `static` resource
 
-# Templated Resource
+A static resource is a resource with one fixed URI that always points to the same single piece of data. There is no placeholder in the URI, so the client doesn’t fill in anything.
+
+```python
+@mcp.resource("hello://greeting")
+def greeting() -> str:
+    return "Hello! The company holiday is Dec 25."
+```
+A client asks for hello://greeting and gets that one result. There’s only one URI and one thing it can return.
 
 
+### IV. When to use it
+
+Use a static resource when there is only one of the thing, such as a single policy or configuration document. In the procurement project, these are static:
+
+* policy://procurement/approval-matrix
+* policy://procurement/sourcing-rules
+
+The data behind a static resource can still change. The URI is fixed, but the function can read from a file or database each time.
+“Static” refers to the address, not to the content.
+
+***
 
 
+# 2. Templated Resource
+
+A templated resource is a resource whose URI has a placeholder in it, so one definition can serve many different URIs.
+
+### I. Static vs. templated
+
+A static resource has one fixed URI and returns one thing:
+
+```python
+@mcp.resource("hello://greeting")
+def greeting() -> str:
+    return "Hello!"
+```
+
+A templated resource has a {placeholder} in the URI. The client fills it in, and the server passes that value to your function:
+
+```python
+@mcp.resource("hello://greeting/{name}")
+def greeting(name: str) -> str:
+    return f"Hello {name}!"
+```
+
+### II. Why it’s needed
+- Without templates you’d have to write one resource per item, such as a separate function for every vendor, every budget and every PO. That isn’t practical when you have thousands of vendors. A template lets you describe the pattern once.
+
+### III. How the pieces connect
+- The placeholder name in the URI ({name}) must match the function parameter (name).
+- The value is always passed in as a string.
+- You can have more than one placeholder, like budget://{cost_center}/{fiscal_year}.
+
+### IV. How clients discover it
+A template can’t appear in the normal resource list, because it stands for a whole family of URIs, not a single one. Clients get it from a separate call (resources/templates/list). It tells them the shape of URI the server accepts, such as vendor://{vendor_id}/profile, and the client fills in a real ID when it wants to read one.
+
+### V. Examples
+* vendor://{vendor_id}/profile → vendor://V101/profile
+* budget://{cost_center}/{fiscal_year} → budget://CC-55/2026
+* po://{po_number} → po://PO-1000
+
+
+### VI. The Server
+```python
+# {name} makes this a TEMPLATED resource: one function serves many URIs,
+# e.g. hello://greeting/Alice and hello://greeting/Bob.
+@mcp.resource("hello://greeting/{name}")
+def greeting(name: str) -> str:
+    return f"Hello {name}! The company holiday is Dec 25."
+```
+
+### VII. The Agent
+```python
+ blobs = await client.get_resources("hello", uris="hello://greeting/Alice")  # name filled into the template
+    text = blobs[0].as_string()
+    print("Resource says:", text)
+```
 
 ***
 
@@ -95,11 +168,6 @@ For decisions that matter, the orchestrator or agent configuration fixes the res
 
 
 
-
-
-`Resource` is a read-only data entity that an MCP server exposes to a client to provide background context for a Large Language Model (LLM)
-* Think of resources like the `GET` request handlers in a traditional web server—they are designed purely for fetching information, ensuring that every request is deterministic, idempotent, and completely free of side effects
-
 ## 1. Core Characteristics of Resources
 * `URI-Identified`: Every resource is uniquely addressed using standard or custom URI schemes, such as file:///logs/server.log, postgres://db/schemas, or git://repo/readme
 * `Application-Driven Control`: Unlike tools (which the AI model decides to call independently), resources are typically controlled by the host application or the user. For example, when a user explicitly references a file using an @mention feature, the host application automatically injects that resource's content directly into the context window
@@ -113,9 +181,7 @@ Execution Control | Selected by the user or application hierarchy. | Decided dyn
 Side Effects | None (Idempotent and safe to read multiple times). | Can modify state (e.g., writing to a DB, calling external APIs).
 
 
-## 2. Types of Resources
-* **Static Resources**: Fixed, direct datasets that a server registers out-of-the-box (e.g., a static configuration file or system log).
-* **Templated Resources**: Parameterized URIs that follow patterns like docs://documents/{doc_id}. The server dynamically resolves these variables at runtime when a client requests a specific ID.
+
 
 
 ## 3. How the Lifecycle Works
