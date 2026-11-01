@@ -9,3 +9,4 @@ Welcome to the mcp wiki!
 * Tool call fails (simulate)
 * Unauthorized access
 * passing arguments to tools
+* Automated testing MCP
