@@ -69,3 +69,41 @@ def get_order_status(order_id: str) -> dict:
 def cancel_order(order_id: str) -> dict:
     ...
 ```
+
+## 5. Permission policy used in this demo
+
+Every tool call the model requests is checked in this order:
+
+1. **Deny list**: if the tool name is in `DENY`, it never runs. The model is told it was blocked.
+2. **Read-only**: if `readOnlyHint` is `true`, it runs automatically.
+3. **Everything else**: ask the human `[y/N]`. If the annotation is missing, the tool is treated as *not* read-only, so it asks.
+
+| Tool | Annotation | Result |
+|---|---|---|
+| `get_order_status` | read-only | Runs automatically |
+| `cancel_order` | destructive | Asks the user first |
+| `delete_customer_data` | destructive | Blocked by policy |
+
+The fail-safe default matters: **unknown or unlabeled tools require approval**.
+
+## 6. How it works
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Client / Agent
+    participant L as LLM
+    participant S as MCP Server
+
+    C->>S: tools/list
+    S-->>C: tools + annotations
+    C->>L: user question + tool definitions
+    L-->>C: request to call cancel_order(A1002)
+    Note over C: Permission check<br/>(deny list → read-only → ask human)
+    C->>U: Allow cancel_order? [y/N]
+    U-->>C: y
+    C->>S: tools/call cancel_order
+    S-->>C: result
+    C->>L: tool result
+    L-->>C: final answer
+```
