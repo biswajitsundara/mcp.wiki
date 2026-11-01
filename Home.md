@@ -7,6 +7,6 @@ Welcome to the mcp wiki!
 * MCP gateway
 * policy
 * Tool call fails (simulate)
-* Unauthorized access
 * passing arguments to tools
 * Automated testing MCP
+* Deployment
