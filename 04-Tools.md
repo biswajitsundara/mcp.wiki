@@ -1,6 +1,6 @@
 A tool is a named function that an MCP server exposes and an AI model can discover and call. Tools let a model do things it can’t do on its own, such as fetching live data, querying a database, calling an API, or taking an action in an external system.
 
-## How they work
+## 1. How they work
 * The server exposes tools. Each tool has a name, a description, and an input schema that defines its arguments.
 * The client discovers them. The client (the agent or host app) calls tools/list to get the available tools and passes their definitions to the LLM along with the user’s request.
 * The LLM decides which tool to call. Based on the request and the tool descriptions, the model chooses a tool and the arguments to use. The model doesn’t run anything itself; it only outputs a request to call the tool.
@@ -42,7 +42,7 @@ def cancel_order(order_id: str) -> dict:
     return {"order_id": order_id.upper(), "status": "cancelled"}
 ```
 
-## What happens at runtime
+## 2. What happens at runtime
 * tools/list: The client asks the server which tools exist and gets back each name, description and input schema.
 * The client gives those tool definitions to the LLM along with the user’s question.
 * The user asks, “Where is order A1001?” The model decides to call get_order_status with order_id="A1001".
@@ -73,12 +73,12 @@ asyncio.run(main())
 ```
 This calls the tool directly, without an LLM. In a real agent, the model chooses the tool and arguments instead of your code.
 
-## Why tools matter
+## 3. Why tools matter
 
 Without tools, a model can only answer from what it already knows or from what you paste into the prompt. With tools, it can look up your live data and change things, such as cancelling an order. Because tools can have side effects, clients usually ask the user to approve a call before it runs, especially for actions like cancel_order.
 
 
-## How MCP Tools Work
+## 4. How MCP Tools Work
 
 * Model-Controlled Execution: The AI model decides when to invoke a tool based on the conversation context, using structured schemas (name, title, description, inputSchema, outputSchema).
 * Client & Server Bridge: MCP clients (such as Claude Desktop, Cursor, or Windows AI Foundry) discover the tools via tools/list and execute them via tools/call on the connected MCP server.
