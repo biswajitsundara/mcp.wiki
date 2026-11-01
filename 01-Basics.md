@@ -7,6 +7,9 @@ The Model Context Protocol (MCP) is an open standard that defines how AI applica
     * Tools (e.g. search engines, calculators)
     * Workflows (e.g. specialized prompts)
 
+<img src="https://miro.medium.com/v2/1*-Pkc7FM5Z_6EeIOiUFB9aw.png" width="60%">
+
+
 ## 2. Why MCP?
 Without a standard like MCP, connecting LLMs to external tools is painful
 * You write custom integration code for every tool and every LLM
