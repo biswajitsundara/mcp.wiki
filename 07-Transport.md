@@ -249,9 +249,9 @@ uv run agent.py http
 The agent code and the tool are identical in both cases. Only the connection dictionary differs.
 
 
-## More LangChain recipes
+## 8. More LangChain recipes
 
-### Use several servers over different transports
+### 8.1 Use several servers over different transports
 
 `MultiServerMCPClient` can combine servers that use different transports. Tools from all of them are returned in a single list:
 
@@ -274,7 +274,7 @@ shop_tools = await client.get_tools(server_name="shop")  # one server
 ```
 
 
-### Send authentication headers (HTTP transports)
+### 8.2 Send authentication headers (HTTP transports)
 
 ```python
 client = MultiServerMCPClient(
@@ -289,7 +289,7 @@ client = MultiServerMCPClient(
 ```
 
 
-### Pass credentials to a stdio server
+### 8.3 Pass credentials to a stdio server
 
 A stdio server runs as a child process, so credentials usually go in through environment variables:
 
@@ -320,7 +320,7 @@ async with client.session("shop") as session:
 ```
 
 
-### Run a Streamable HTTP server in stateless mode
+### 8.4 Run a Streamable HTTP server in stateless mode
 
 For horizontal scaling behind a load balancer, you can avoid server-side sessions and ask for plain JSON replies instead of SSE streams:
 
@@ -332,7 +332,7 @@ mcp = FastMCP("shop", host="0.0.0.0", port=8000,
 Use this only when your tools don't depend on state kept between requests, and see the [security notes](#security) before binding to `0.0.0.0`.
 
 
-## Production notes
+## 9. Production notes
 
 - **Develop on stdio, deploy on Streamable HTTP.** Your `@mcp.tool()` code is identical.
 - **Behind a load balancer**, either use stateless mode (above) or configure sticky sessions so requests with the same `Mcp-Session-Id` reach the same instance.
@@ -343,7 +343,7 @@ Use this only when your tools don't depend on state kept between requests, and s
 - **Testing:** `mcp dev server.py` starts the MCP Inspector so you can try tools without writing an agent.
 
 
-## Security
+## 10. Security
 
 - **Bind to `127.0.0.1`** for local HTTP servers. Binding to `0.0.0.0` exposes your tools to the whole network, so add authentication first.
 - **Validate the `Origin` header** on HTTP servers. The spec calls this out to defend against DNS rebinding attacks from malicious web pages.
@@ -352,7 +352,7 @@ Use this only when your tools don't depend on state kept between requests, and s
 - **Don't expose a stdio server over a network** by wrapping it in an unauthenticated tunnel.
 
 
-## Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Likely cause and fix |
 |---|---|
