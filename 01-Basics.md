@@ -51,3 +51,9 @@ Let’s say we are building an AI agent that needs to connect to tools like data
 * **Daily standup bot**: The LLM reads your Jira tasks and yesterday’s GitHub commits, then generates your standup update in Slack.
 
 In every scenario above, the LLM isn’t just generating text. It’s reading live data, taking actions, and writing back to real systems, all through a standardized MCP connection. There’s no custom glue code per tool, and no rewriting when you switch LLMs.
+
+## 6. Popular MCP Servers
+* GitHub: Repository access, pull requests, and file management via the [Github MCP Server](https://github.com/github/github-mcp-server)
+* Filesystem & Calculator: Local file operations and mathematical computations using tools like `mcp-server-filesystem` and `mcp-server-calculator`
+* Database: Schema creation and natural language querying via [PostgreSQL MCP Server](https://mcpservers.org/servers/antonorlov/mcp-postgres-server)
+* [Fetch MCP Server](https://pypi.org/project/mcp-server-fetch/)
