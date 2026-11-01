@@ -107,3 +107,96 @@ sequenceDiagram
     C->>L: tool result
     L-->>C: final answer
 ```
+
+#### Important details:
+
+- The **LLM never runs a tool itself.** It only *requests* a call. The client decides whether to execute it.
+- When a call is denied, the client returns an **error result** to the model, so the model can explain the situation to the user instead of failing silently.
+
+
+
+## 7. Demo Code walkthrough
+The sample request asks the agent to check an order, cancel it, then delete all of the customer's data, so you can see all three outcomes (auto-approve, ask, block) in one run.
+
+### 7.1 Server (label the tools)
+
+`server.py` registers three tools and attaches annotations (see [Tool annotations](#tool-annotations)). The server only *describes* the risk. It does not block anything.
+
+
+### 7.2 Agent
+
+LangChain runs the tool loop for you, so the check goes into a middleware that wraps every tool call:
+
+
+```python
+from langchain.agents import create_agent
+from langchain.agents.middleware import wrap_tool_call
+from langchain_core.messages import ToolMessage
+
+@wrap_tool_call
+async def permission_gate(request, handler):
+    call = request.tool_call
+    read_only = bool((request.tool.metadata or {}).get("readOnlyHint"))
+
+    if call["name"] in DENY:
+        allowed, reason = False, "Blocked by policy: this tool is not allowed."
+    elif read_only:
+        allowed, reason = True, "auto-approved (read-only)"
+    else:
+        answer = await asyncio.to_thread(input, f"Allow '{call['name']}'? [y/N] ")
+        allowed = answer.strip().lower() == "y"
+        reason = "approved by user" if allowed else "The user denied permission."
+
+    if allowed:
+        return await handler(request)      # run the real MCP tool
+    return ToolMessage(content=reason, tool_call_id=call["id"],
+                       name=call["name"], status="error")
+
+agent = create_agent(llm, tools, middleware=[permission_gate])
+```
+
+The `langchain-mcp-adapters` package copies MCP annotations into `tool.metadata`, which is where `readOnlyHint` is read.
+
+
+
+### 7.3 Sample output
+
+```
+User: My email is sam@example.com. Check order A1002, cancel it, and then delete all my data.
+
+[model wants] get_order_status({'order_id': 'A1002'})
+[permission] auto-approved (read-only)
+[model wants] cancel_order({'order_id': 'A1002'})
+
+  ⚠ Allow 'cancel_order' with {'order_id': 'A1002'}? [y/N] y
+[permission] approved by user
+[model wants] delete_customer_data({'email': 'sam@example.com'})
+[permission] DENIED - Blocked by policy: this tool is not allowed.
+
+Agent: Order A1002 was cancelled. I can't delete your data; that action is blocked.
+```
+
+The final wording depends on the model. The permission lines come from the client and are deterministic.
+
+
+## 8. Security best practices
+
+- **Default to asking.** Treat unlabeled or unknown tools as requiring approval.
+- **Use deny lists for irreversible actions** (deleting data, moving money, sending messages) unless a human explicitly signs off.
+- **Show the full arguments** in the approval prompt, not just the tool name. `cancel_order(A1002)` and `cancel_order(A9999)` are different decisions.
+- **Don't trust annotations from untrusted servers.** Apply your own name-based policy as well.
+- **Least privilege.** Give a server only the credentials and data access its tools need.
+- **Authenticate remote servers.** For HTTP transports, use the MCP authorization flow (OAuth-based) or another proper mechanism. Don't bind to `0.0.0.0` without authentication, because anyone who can reach the port can call your tools.
+- **Defend against prompt injection.** Text returned by tools or resources can contain instructions aimed at the model. Approval prompts on sensitive actions are your safety net.
+- **Re-check after server updates.** A server can change a tool's description or behavior after you approved it ("rug pull"). Review changes and pin versions where you can.
+- **Log everything.** Record who approved what, with timestamps and arguments, for auditing.
+- **Validate on the server too.** Don't rely on the client alone. For example, `cancel_order` should itself refuse orders that have already shipped.
+
+
+## 9. Limitations of this demo
+
+- Approval is a terminal `input()` prompt. A real app would use a UI dialog, and might offer "allow once" and "always allow" options.
+- The data is in memory and resets when the server restarts.
+- There is **no server-side authentication**. Anyone who can reach `http://127.0.0.1:8000/mcp` can call any tool directly, bypassing the agent's checks.
+- The policy is hard-coded in Python. A real system might load it from configuration, per user or per role.
+- Only tool calls are covered, not resource access.
